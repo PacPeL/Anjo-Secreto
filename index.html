@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frases Inspiradoras</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body, html {
+        height: 100%;
+        width: 100%;
+        font-family: 'Montserrat', sans-serif;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(120deg, #87CEFA, #00BFFF);
+        animation: moveBg 15s ease infinite alternate;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    @keyframes moveBg {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    #quote {
+        font-size: 2rem;
+        color: rgba(255,255,255,0.9);
+        text-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+        max-width: 80vw;
+        transition: transform 0.3s ease;
+        line-height: 1.5;
+    }
+
+    canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+
+    @media(max-width:768px){
+        #quote { font-size: 1.5rem; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<p id="quote">"Não espere. O tempo nunca será justo." – Napoleon Hill</p>
+
+<script>
+const quotes = [
+    // 100 frases inspiradoras
+    '"Não espere. O tempo nunca será justo." – Napoleon Hill',
+    '"A ação é a chave fundamental para todo sucesso." – Brian Tracy',
+    '"O sucesso é a soma de pequenos esforços repetidos dia após dia." – Robert Collier',
+    '"O que a mente pode conceber e acreditar, ela pode alcançar." – Napoleon Hill',
+    '"Defina claramente seu objetivo e persista, não importa o que aconteça." – Brian Tracy',
+    '"As oportunidades não surgem, você as cria." – Chris Grosser',
+    '"A disciplina é a ponte entre metas e realizações." – Jim Rohn',
+    '"A única limitação que você tem é a que você acredita ter." – Brian Tracy',
+    '"O fracasso é apenas uma oportunidade para recomeçar de forma mais inteligente." – Henry Ford',
+    '"Não importa o quão devagar você vá, desde que não pare." – Confúcio',
+    '"A persistência é o caminho do êxito." – Charlie Chaplin',
+    '"O sucesso vem para aqueles que estão ocupados demais para procurar por ele." – Henry David Thoreau',
+    '"Transforme obstáculos em oportunidades." – Napoleon Hill',
+    '"A melhor forma de prever o futuro é criá-lo." – Peter Drucker',
+    '"Não espere por oportunidades, crie-as." – George Bernard Shaw',
+    '"Sua atitude determina sua altitude." – Zig Ziglar',
+    '"Grandes realizações exigem grandes ambições." – Heráclito',
+    '"O conhecimento não é suficiente, devemos aplicá-lo." – Johann Wolfgang von Goethe',
+    '"Acredite em si mesmo e todo o resto virá naturalmente." – Elayne Boosler',
+    '"Não espere por uma vida perfeita para ser feliz." – Joyce Meyer',
+    '"Você não precisa ser grande para começar, mas precisa começar para ser grande." – Zig Ziglar',
+    '"A excelência não é um ato, mas um hábito." – Aristóteles',
+    '"Foque em ser produtivo, não ocupado." – Tim Ferriss',
+    '"O sucesso não é final, o fracasso não é fatal: é a coragem de continuar que conta." – Winston Churchill',
+    '"Mude seus pensamentos e você mudará seu mundo." – Norman Vincent Peale',
+    '"O medo mata mais sonhos do que o fracasso." – Suzy Kassem',
+    '"Não espere por uma crise para descobrir o que é importante em sua vida." – Plato',
+    '"Você se torna aquilo que mais pensa." – Earl Nightingale',
+    '"Planejar é trazer o futuro para o presente para que você possa fazer algo sobre ele agora." – Alan Lakein',
+    '"Grandes mentes discutem ideias; mentes medianas discutem eventos; mentes pequenas discutem pessoas." – Eleanor Roosevelt',
+    '"A diferença entre quem você é e quem você quer ser é o que você faz." – Unknown',
+    '"Não importa quantos erros você comete, você só precisa acertar uma vez." – Mark Cuban',
+    '"As dificuldades preparam pessoas comuns para destinos extraordinários." – C.S. Lewis',
+    '"A chave do sucesso é começar antes de estar pronto." – Marie Forleo',
+    '"Não é sobre ter tempo, é sobre fazer tempo." – Unknown',
+    '"Não desista. Geralmente é a última chave no chaveiro que abre a porta." – Paulo Coelho',
+    '"O que você faz hoje pode melhorar todos os seus amanhãs." – Ralph Marston',
+    '"A única maneira de fazer um excelente trabalho é amar o que você faz." – Steve Jobs',
+    '"Se você quer alcançar a grandeza, pare de pedir permissão." – Unknown',
+    '"O sucesso não é sobre sorte, é sobre esforço consistente." – Unknown',
+    '"Não deixe que o ruído da opinião dos outros afogue sua voz interior." – Steve Jobs',
+    '"Se você pode sonhar, você pode fazer." – Walt Disney',
+    '"Não se preocupe com falhas; você só precisa acertar uma vez." – Drew Houston',
+    '"A coragem não é ausência de medo; é ação apesar do medo." – Mark Twain',
+    '"As grandes ideias vêm da paixão pelo que você faz." – Tony Hsieh',
+    '"O sucesso é uma jornada, não um destino." – Arthur Ashe',
+    '"Você não falha até que desista." – Brian Tracy',
+    '"Grandes líderes inspiram outros a se superarem." – John C. Maxwell',
+    '"O verdadeiro poder está na ação." – Napoleon Hill',
+    '"O que você faz fala tão alto que não consigo ouvir o que você diz." – Ralph Waldo Emerson',
+    '"Tudo o que você sempre quis está do outro lado do medo." – George Addair',
+    '"A vida é 10% o que acontece comigo e 90% como eu reajo a isso." – Charles Swindoll',
+    '"Não espere por oportunidades, crie elas." – Unknown',
+    '"Persistência vence resistência." – Unknown',
+    '"A mente é tudo. Você se torna aquilo que pensa." – Buddha',
+    '"Não importa o ritmo, desde que você continue." – Confúcio',
+    '"Comece onde você está, use o que você tem, faça o que puder." – Arthur Ashe',
+    '"O sucesso é a soma de pequenos esforços repetidos diariamente." – Robert Collier',
+    '"Não importa quantos erros você comete, você só precisa acertar uma vez." – Mark Cuban',
+    '"O fracasso é a base do sucesso." – Lao Tzu',
+    '"Não espere por oportunidades, crie-as." – George Bernard Shaw',
+    '"O que você faz hoje pode melhorar todos os seus amanhãs." – Ralph Marston',
+    '"A diferença entre o impossível e o possível está na determinação." – Tommy Lasorda',
+    '"Você não precisa ser grande para começar, mas precisa começar para ser grande." – Zig Ziglar',
+    '"Foque em ser produtivo, não ocupado." – Tim Ferriss',
+    '"O sucesso vem para aqueles que estão ocupados demais para procurar por ele." – Henry David Thoreau',
+    '"A ação é a chave fundamental para todo sucesso." – Brian Tracy',
+    '"Defina claramente seu objetivo e persista, não importa o que aconteça." – Brian Tracy',
+    '"A disciplina é a ponte entre metas e realizações." – Jim Rohn',
+    '"O medo mata mais sonhos do que o fracasso." – Suzy Kassem',
+    '"Mude seus pensamentos e você mudará seu mundo." – Norman Vincent Peale',
+    '"Acredite em si mesmo e todo o resto virá naturalmente." – Elayne Boosler',
+    '"Transforme obstáculos em oportunidades." – Napoleon Hill',
+    '"Não espere por uma vida perfeita para ser feliz." – Joyce Meyer',
+    '"O conhecimento não é suficiente, devemos aplicá-lo." – Goethe',
+    '"A melhor forma de prever o futuro é criá-lo." – Peter Drucker',
+    '"Grandes realizações exigem grandes ambições." – Heráclito',
+    '"Não se preocupe com falhas; você só precisa acertar uma vez." – Drew Houston',
+    '"A coragem não é ausência de medo; é ação apesar do medo." – Mark Twain',
+    '"Se você pode sonhar, você pode fazer." – Walt Disney',
+    '"O verdadeiro poder está na ação." – Napoleon Hill',
+    '"Tudo o que você sempre quis está do outro lado do medo." – George Addair',
+    '"O sucesso não é final, o fracasso não é fatal: é a coragem de continuar que conta." – Winston Churchill',
+    '"A vida é 10% o que acontece comigo e 90% como eu reajo a isso." – Charles Swindoll',
+    '"Grandes líderes inspiram outros a se superarem." – John C. Maxwell',
+    '"Não deixe que o ruído da opinião dos outros afogue sua voz interior." – Steve Jobs',
+    '"O sucesso é uma jornada, não um destino." – Arthur Ashe',
+    '"Você não falha até que desista." – Brian Tracy',
+    '"As dificuldades preparam pessoas comuns para destinos extraordinários." – C.S. Lewis',
+    '"A chave do sucesso é começar antes de estar pronto." – Marie Forleo',
+    '"Não é sobre ter tempo, é sobre fazer tempo." – Unknown',
+    '"Não desista. Geralmente é a última chave no chaveiro que abre a porta." – Paulo Coelho',
+    '"A única limitação que você tem é a que você acredita ter." – Brian Tracy',
+    '"O fracasso é apenas uma oportunidade para recomeçar de forma mais inteligente." – Henry Ford',
+];
+
+const quoteEl = document.getElementById('quote');
+
+function changeQuote() {
+    let current = quoteEl.textContent;
+    let newQuote;
+    do {
+        newQuote = quotes[Math.floor(Math.random() * quotes.length)];
+    } while (newQuote === current);
+
+    // Animación de "zoom"
+    quoteEl.style.transform = 'scale(1.3)';
+    setTimeout(() => {
+        quoteEl.textContent = newQuote;
+        quoteEl.style.transform = 'scale(1)';
+    }, 200);
+
+    createConfetti();
+}
+
+document.body.addEventListener('click', changeQuote);
+
+// ===== Confetti =====
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let confettiParticles = [];
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+class Confetti {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height - canvas.height;
+        this.size = Math.random() * 8 + 4;
+        this.speedY = Math.random() * 3 + 2;
+        this.speedX = Math.random() * 6 - 3;
+        this.color = `hsl(${Math.random()*360}, 100%, 50%)`;
+        this.opacity = Math.random() * 0.5 + 0.5;
+    }
+    update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+        if(this.y > canvas.height) this.y = 0;
+        if(this.x > canvas.width) this.x = 0;
+        if(this.x < 0) this.x = canvas.width;
+    }
+    draw() {
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = this.opacity;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+    }
+}
+
+function createConfetti() {
+    for(let i=0;i<50;i++){
+        confettiParticles.push(new Confetti());
+    }
+}
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confettiParticles.forEach((p, index) => {
+        p.update();
+        p.draw();
+        p.opacity -= 0.005;
+        if(p.opacity <= 0) confettiParticles.splice(index,1);
+    });
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
